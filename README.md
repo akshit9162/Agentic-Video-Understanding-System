@@ -34,6 +34,22 @@ Choosing K frames out of N directly is a combinatorial search, so the agent edit
 
 That result led to a from-scratch reproduction of the published method this policy is based on: [prlvs-reproduction](https://github.com/akshit9162/prlvs-reproduction).
 
+## Where this is thin
+
+- **The keyframe policy collapses** onto a few slots in deterministic rollout.
+- **Its importance signal scores slightly below random** against TVSum human annotators: it rewards outlier frames over representative ones.
+- **One video at a time per worker.** Celery runs the `solo` pool, because native video libraries crash under fork on macOS.
+- **Q&A synthesises an answer only with an LLM key** (`ANTHROPIC_API_KEY`, or OpenAI); without one it returns the matching chunks.
+- **CI runs smoke tests only,** on CPU.
+
+### Tested on
+
+| | |
+|---|---|
+| CI | Ubuntu, Python 3.10, CPU-only PyTorch 2.11.0 (smoke tests in `tests/`) |
+| Local | macOS, with the Celery `solo` pool |
+| Needs | FFmpeg on `PATH`, Redis, the OpenAI CLIP package |
+
 ## Grounded Q&A over the transcript
 
 - Whisper segments are merged into chunks of up to 200 words. Each chunk keeps its start and end timestamps.
